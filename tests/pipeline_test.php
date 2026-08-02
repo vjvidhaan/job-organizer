@@ -77,6 +77,16 @@ $r2 = $engine->organizeImage(['name' => 'r.jpg', 'mime' => 'image/jpeg', 'data' 
 check('caption drives extraction (amount)', abs(($r2['item']['amount'] ?? 0) - 842.19) < 0.01);
 check('tagged as photo', in_array('photo', $r2['item']['tags'] ?? [], true));
 
+echo "\n[9] Date grounding (drop dates not written in the item)\n";
+check('keeps a date written as 6/14', Compliance::dateIsGrounded('2024-06-14', 'inspection passed 6/14, signed card'));
+check('keeps a date written as "June 14"', Compliance::dateIsGrounded('2024-06-14', 'passed on June 14 by inspector'));
+check('rejects a date not in the text', !Compliance::dateIsGrounded('2024-06-14', 'poured the footings today'));
+$grounded = Compliance::groundDate(['occurred_at' => '2024-06-14', 'flags' => [], 'compliance_notes' => null], 'poured the footings, no date here');
+check('drops the ungrounded date', $grounded['occurred_at'] === null);
+check('flags date_unverified', in_array('date_unverified', $grounded['flags'], true));
+$kept = Compliance::groundDate(['occurred_at' => '2024-06-14', 'flags' => [], 'compliance_notes' => null], 'inspection 6/14 passed');
+check('keeps the grounded date', $kept['occurred_at'] === '2024-06-14');
+
 echo "\n----------------------------------------\n";
 echo "PASS: {$pass}   FAIL: {$fail}\n";
 exit($fail === 0 ? 0 : 1);
