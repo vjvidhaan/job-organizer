@@ -27,6 +27,9 @@ const ANSWER_KEY = [
   { raw: "Texted Sarah photos of the tile samples, waiting to hear back.", expect: { category: "client_communication" } },
   { raw: "Quartz countertop slabs arrived from ABC Supply, 2 pieces, left in garage.", expect: { category: "delivery", vendor: "ABC Supply" } },
   { raw: "Found soft, water-damaged subfloor behind the sink wall, will add time.", expect: { category: "issue_or_delay" } },
+  { raw: "Pulled the electrical permit #E-2024-1188 at city hall this morning.", expect: { category: "permit_or_compliance" } },
+  { raw: "Picked up 12 sheets of Hardie board and a roll of ice-and-water shield, no receipt yet.", expect: { category: "material_purchase", flag: "missing_amount" } },
+  { raw: "Swung by the site, moved some stuff around, nothing major to report.", expect: { category: "other", flag: "low_confidence" } },
 ];
 
 /* image answer key for the accuracy view (mirrors SampleData::imageAnswerKey) */
@@ -70,6 +73,7 @@ const FLAG_META = {
   missing_amount: ["badge-missing", "💲 Missing amount"],
   low_confidence: ["badge-review", "❓ Low confidence"],
   possible_pii: ["badge-pii", "🔒 Possible PII"],
+  date_unverified: ["badge-missing", "📅 Date unverified"],
 };
 function flagBadges(flags) {
   return (flags || []).map(f => { const m = FLAG_META[f]; return m ? `<span class="badge ${m[0]}">${m[1]}</span>` : `<span class="badge badge-review">${esc(f)}</span>`; }).join("");
