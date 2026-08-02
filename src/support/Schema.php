@@ -73,7 +73,7 @@ class Schema
             'people'               => 'array of strings — people mentioned (client, inspector...)',
             'follow_up_actions'    => 'array of strings — next steps implied by the item',
             'tags'                 => 'array of strings — short keywords',
-            'flags'                => 'array — subset of: missing_amount, low_confidence, safety_review, needs_human, possible_pii',
+            'flags'                => 'array — subset of: missing_amount, low_confidence, safety_review, needs_human, possible_pii, date_unverified',
             'compliance_notes'     => 'string|null — guardrail note if the item touches permits/safety/legal',
         ];
     }
