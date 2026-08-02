@@ -1,0 +1,39 @@
+# =====================================================================
+#  docker-compose.yml — one-command local stack (app + MySQL)
+#  Run:  docker compose up --build   ->  http://localhost:8080
+# =====================================================================
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      # override .env for the container so it talks to the db service
+      DB_DRIVER: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: joborg
+      DB_USER: joborg
+      DB_PASS: joborg
+      APP_ENV: development
+      APP_DEBUG: "true"
+      # ANTHROPIC_API_KEY: set here or in .env to enable live Claude extraction
+    volumes:
+      - ./data:/var/www/html/data
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: joborg
+      MYSQL_USER: joborg
+      MYSQL_PASSWORD: joborg
+      MYSQL_ROOT_PASSWORD: rootpw
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+volumes:
+  dbdata:

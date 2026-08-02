@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Organizer — Turn messy job streams into clean, structured data</title>
+  <meta name="description" content="An AI tool for contractors: paste the messy stream of a job — notes, photos, receipts, schedules — and get it categorized, key details extracted, and a tidy timeline built automatically.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗂️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <div id="demoBanner"></div>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#/">
+        <span class="logo">🗂️</span>
+        <span>Job Organizer<small>AI busywork automation for contractors</small></span>
+      </a>
+      <nav class="main" id="nav">
+        <a href="#/" data-route="dashboard">Dashboard</a>
+        <a href="#/organize" data-route="organize">Organize</a>
+        <a href="#/accuracy" data-route="accuracy">Accuracy</a>
+        <a href="#/about" data-route="about">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="wrap">
+    <div class="center-load"><span class="spinner"></span> Loading…</div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div>Job Organizer · Foreman VTSP Technical Project · Option C — The Job Organizer</div>
+      <div id="footStatus">Organizes information only — not legal, financial, or engineering advice.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/js/demo-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

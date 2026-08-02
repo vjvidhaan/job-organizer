@@ -1,0 +1,18 @@
+# =====================================================================
+# logging_config.yaml  —  Logging setup and levels
+# ---------------------------------------------------------------------
+# Read by src/support/Logger.php. Keeps a rolling log of pipeline runs
+# so accuracy issues and API errors are debuggable.
+# =====================================================================
+
+level: info            # debug | info | warning | error
+destination: "data/cache/app.log"
+max_file_kb: 2048      # rotate when the log passes this size
+rotate_keep: 3         # keep this many rotated files
+
+# What to record for each AI call (never logs the API key)
+audit:
+  log_prompts: false   # set true only while debugging (prompts can be large)
+  log_raw_responses: true
+  log_token_usage: true
+  log_latency_ms: true

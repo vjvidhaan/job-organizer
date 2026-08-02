@@ -1,0 +1,56 @@
+# =====================================================================
+# model_config.yaml  —  LLM providers, models & parameters
+# Job Organizer (Foreman VTSP — Option C: The Job Organizer)
+# ---------------------------------------------------------------------
+# This file is read by src/core/ModelFactory.php. It declares which
+# provider/model the pipeline uses and the generation parameters.
+# Secrets (API keys) NEVER live here — they live in .env.
+# =====================================================================
+
+# Which provider to use by default. One of: claude | openai | local
+# "local" is a rule-based, no-API fallback so the tool works offline / in demo mode.
+active_provider: claude
+
+providers:
+
+  claude:
+    class: ClaudeClient
+    api_base: "https://api.anthropic.com/v1/messages"
+    api_version: "2023-06-01"
+    # Model used for extraction/classification. Fast + cheap is ideal here.
+    model: "claude-haiku-4-5-20251001"
+    # Larger model for the job-level narrative summary (optional upgrade).
+    summary_model: "claude-haiku-4-5-20251001"
+    max_tokens: 1500
+    temperature: 0.0          # deterministic — we want stable structured output
+    timeout_seconds: 45
+
+  openai:
+    class: GptClient
+    api_base: "https://api.openai.com/v1/chat/completions"
+    model: "gpt-4o-mini"
+    max_tokens: 1500
+    temperature: 0.0
+    timeout_seconds: 45
+
+  local:
+    class: LocalLLM
+    # No network. Deterministic keyword + regex categorizer/extractor.
+    # Used automatically when no API key is configured, or when active_provider: local.
+    model: "rule-based-v1"
+
+# Retrieval-Augmented Generation (light).
+# We embed the category taxonomy + few-shot examples so the classifier can
+# retrieve the closest known categories for a messy item before the LLM call.
+rag:
+  enabled: true
+  store: "data/vectordb/categories.json"   # lightweight JSON vector store
+  embedder: "hashing"                       # deterministic local embedder (no API)
+  top_k: 4
+
+# Pipeline behavior
+pipeline:
+  cache_responses: true            # cache identical inputs (data/cache) to save tokens
+  max_input_chars: 12000           # guardrail: chunk/trim very large inputs
+  min_category_confidence: 0.45    # below this → flag "low_confidence" for human review
+  currency_default: "USD"

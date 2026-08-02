@@ -1,0 +1,21 @@
+# =====================================================================
+#  requirements.txt
+# ---------------------------------------------------------------------
+#  This project runs on PHP (chosen so it deploys to ANY Hostinger plan
+#  with no build step). It has NO third-party package dependencies — the
+#  whole pipeline (LLM clients, light RAG, parsing, DB) is written against
+#  the PHP standard library only.
+#
+#  Runtime requirements (all standard on Hostinger):
+#    - PHP >= 8.0
+#    - ext-curl     (calls to the Claude / Anthropic API)
+#    - ext-json     (structured output)
+#    - ext-pdo      + pdo_mysql  (Hostinger MySQL)  OR  pdo_sqlite (local)
+#
+#  There is nothing to `pip install`. This file exists to match the
+#  reference GenAI project structure and to document the runtime.
+#
+#  Optional (only if you re-implement the pipeline in Python later):
+#    anthropic>=0.39.0
+#    streamlit>=1.36.0
+#    python-dotenv>=1.0.0

@@ -1,0 +1,26 @@
+# secrets & environment
+.env
+.env.local
+
+# local database
+*.sqlite
+data/joborg.sqlite
+
+# runtime data (keep the folders, ignore the contents)
+data/cache/*
+data/uploads/*
+data/vectordb/*
+data/embeddings/*
+!data/**/.gitkeep
+
+# logs
+*.log
+
+# dependencies
+/vendor/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

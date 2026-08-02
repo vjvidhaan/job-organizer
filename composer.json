@@ -1,0 +1,25 @@
+{
+  "name": "vtsp/job-organizer",
+  "description": "Option C — The Job Organizer: turn a messy contractor job stream (notes, photos, receipts, schedules) into clean, structured JSON with a timeline and summary.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.0",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-pdo": "*"
+  },
+  "suggest": {
+    "ext-pdo_mysql": "For MySQL on Hostinger",
+    "ext-pdo_sqlite": "For zero-config local development"
+  },
+  "autoload": {
+    "classmap": ["src/", "api/"]
+  },
+  "scripts": {
+    "serve": "php -S localhost:8000",
+    "test": "php tests/pipeline_test.php",
+    "seed": "php scripts/seed.php",
+    "build-index": "php scripts/build_embeddings.php"
+  }
+}
