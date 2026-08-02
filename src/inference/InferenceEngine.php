@@ -91,6 +91,7 @@ class InferenceEngine
         $parsed = ResponseParser::extractJson($raw);
         $item = ResponseParser::normalizeItem($parsed, $clean);
         $item = Compliance::enforce($item, $clean);
+        $item = Compliance::groundDate($item, $clean);   // drop dates not written in the item
         $item['raw_excerpt'] = Tokenizer::trimToTokens($clean, 120);
 
         $result = [
@@ -142,6 +143,7 @@ class InferenceEngine
                 $parsed = ResponseParser::extractJson($raw);
                 $item   = ResponseParser::normalizeItem($parsed, $caption ?: $name);
                 $item   = Compliance::enforce($item, $caption ?: $name);
+                if ($caption !== '') $item = Compliance::groundDate($item, $caption);
                 $item['raw_excerpt'] = $caption !== '' ? $caption : '[photo] ' . $name;
                 $item['tags'] = array_values(array_unique(array_merge($item['tags'] ?? [], ['photo'])));
 
