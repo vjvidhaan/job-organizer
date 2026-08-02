@@ -52,7 +52,52 @@ class Compliance
     /** True if an item should be surfaced to a human before it is trusted. */
     public static function needsReview(array $item): bool
     {
-        $review = ['safety_review', 'needs_human', 'missing_amount', 'low_confidence', 'possible_pii'];
+        $review = ['safety_review', 'needs_human', 'missing_amount', 'low_confidence', 'possible_pii', 'date_unverified'];
         return (bool) array_intersect($review, $item['flags'] ?? []);
+    }
+
+    /**
+     * Date grounding — only trust a date that is actually written in the item's
+     * own text. A model will happily carry a date down from the line above, or
+     * invent a year for a bare "7/27". We verify the extracted date appears in
+     * the source and drop it (with a warning) if it does not.
+     *
+     * Ported from the team's Python sibling project (src/dates.py): two prompt
+     * rewrites there could not stop date inheritance, but a small code check
+     * fixed it — a rule the pipeline enforces beats a rule the model must recall.
+     */
+    public static function groundDate(array $item, string $sourceText): array
+    {
+        $iso = $item['occurred_at'] ?? null;
+        if (!$iso || trim($sourceText) === '') return $item;
+        if (self::dateIsGrounded($iso, $sourceText)) return $item;
+
+        $item['occurred_at'] = null;
+        $flags = $item['flags'] ?? [];
+        if (!in_array('date_unverified', $flags, true)) $flags[] = 'date_unverified';
+        $item['flags'] = array_values(array_unique($flags));
+        $item['compliance_notes'] = $item['compliance_notes']
+            ?: "Dropped a date ({$iso}) that is not written in this item — most likely copied from another line or invented. Verify before use.";
+        return $item;
+    }
+
+    /** True when an ISO date appears in text in any common written form. */
+    public static function dateIsGrounded(string $iso, string $text): bool
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $iso, $m)) return false;
+        $month = (int) $m[2];
+        $day   = (int) $m[3];
+        $t = strtolower($text);
+
+        if (strpos($t, strtolower($iso)) !== false) return true;                       // 2024-06-14
+        if (preg_match('#\b0?' . $month . '\s*[/\-.]\s*0?' . $day . '\b#', $t)) return true; // 6/14, 06-14, 6.14
+
+        $months = ['january','february','march','april','may','june','july',
+                   'august','september','october','november','december'];
+        $name  = $months[$month - 1];
+        $word  = '(?:' . $name . '|' . substr($name, 0, 3) . ')\.?';
+        if (preg_match('/\b' . $word . '\s+0?' . $day . '\b/', $t)) return true;         // June 14
+        if (preg_match('/\b0?' . $day . '(?:st|nd|rd|th)?\s+(?:of\s+)?' . $word . '/', $t)) return true; // 14 June
+        return false;
     }
 }
