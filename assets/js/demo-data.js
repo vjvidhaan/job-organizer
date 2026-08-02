@@ -152,6 +152,19 @@ window.DemoEngine = (function () {
   }
   function findVendor(s) { for (const v of VENDORS) if (s.toLowerCase().includes(v.toLowerCase())) return v; const m = s.match(/\b(?:from|at)\s+([A-Z][A-Za-z&'.]+(?:\s[A-Z][A-Za-z&'.]+){0,2})/); return m ? m[1].trim() : null; }
   function classify(low) { for (const [cat, ws] of RULES) for (const w of ws) if (low.includes(w)) return cat; return "other"; }
+  const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+  // Only trust a date that is actually written in the item's text (mirrors
+  // Compliance::groundDate / the Python sibling project's src/dates.py).
+  function dateIsGrounded(iso, text) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return false;
+    const mo = +m[2], day = +m[3], t = (text || "").toLowerCase();
+    if (t.includes(iso.toLowerCase())) return true;
+    if (new RegExp("\\b0?" + mo + "\\s*[/\\-.]\\s*0?" + day + "\\b").test(t)) return true;
+    const name = MONTHS[mo - 1], word = "(?:" + name + "|" + name.slice(0, 3) + ")\\.?";
+    if (new RegExp("\\b" + word + "\\s+0?" + day + "\\b").test(t)) return true;
+    if (new RegExp("\\b0?" + day + "(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + word).test(t)) return true;
+    return false;
+  }
 
   function organizeItem(raw) {
     const low = raw.toLowerCase();
@@ -174,9 +187,15 @@ window.DemoEngine = (function () {
     if (["material_purchase","change_order"].includes(cat) && amount===null) flags.push("missing_amount");
     if (cat==="safety_incident") { flags.push("safety_review"); item.compliance_notes = "Possible safety event — route to a human for OSHA/insurance review."; }
     if (/\b(\d{3}[-.\s]\d{3}[-.\s]\d{4}|\d{3}-\d{2}-\d{4}|\d{13,16})\b/.test(raw)) flags.push("possible_pii");
-    item.flags = flags;
+    // date grounding: drop a date that isn't written in this item's own text
+    if (item.occurred_at && !dateIsGrounded(item.occurred_at, raw)) {
+      item.compliance_notes = item.compliance_notes || ("Dropped a date (" + item.occurred_at + ") not written in this item — likely copied or invented. Verify before use.");
+      item.occurred_at = null;
+      flags.push("date_unverified");
+    }
+    item.flags = Array.from(new Set(flags));
     item.raw_excerpt = raw.slice(0,200);
-    item.needs_review = flags.some(f => ["safety_review","needs_human","missing_amount","low_confidence","possible_pii"].includes(f));
+    item.needs_review = item.flags.some(f => ["safety_review","needs_human","missing_amount","low_confidence","possible_pii","date_unverified"].includes(f));
     return item;
   }
 
@@ -192,7 +211,7 @@ window.DemoEngine = (function () {
       catCounts[it.category] = (catCounts[it.category]||0)+1;
       if (it.category==="issue_or_delay") issues.push(it.title||it.summary);
       if (it.category==="safety_incident" || (it.flags||[]).includes("safety_review")) safety.push(it.title||it.summary);
-      const REVIEW_FLAGS = ["safety_review","needs_human","missing_amount","low_confidence","possible_pii"];
+      const REVIEW_FLAGS = ["safety_review","needs_human","missing_amount","low_confidence","possible_pii","date_unverified"];
       if (it.needs_review || (it.flags||[]).some(f => REVIEW_FLAGS.includes(f))) review++;
     });
     dates.sort();
