@@ -138,6 +138,13 @@ TXT,
              'expect' => ['category' => 'delivery', 'vendor' => 'ABC Supply']],
             ['raw' => 'Found soft, water-damaged subfloor behind the sink wall, will add time.',
              'expect' => ['category' => 'issue_or_delay']],
+            // tougher cases — expand the key toward the 8-10+ the guideline asks for
+            ['raw' => 'Pulled the electrical permit #E-2024-1188 at city hall this morning.',
+             'expect' => ['category' => 'permit_or_compliance']],
+            ['raw' => 'Picked up 12 sheets of Hardie board and a roll of ice-and-water shield, no receipt yet.',
+             'expect' => ['category' => 'material_purchase', 'flag' => 'missing_amount']],
+            ['raw' => 'Swung by the site, moved some stuff around, nothing major to report.',
+             'expect' => ['category' => 'other', 'flag' => 'low_confidence']],
         ];
     }
 
